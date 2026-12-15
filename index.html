@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proteggi l'uovo! · Laboratorio interattivo</title>
+<meta name="claude:search" content="Lezione interattiva di laboratorio STEM sulla fisica dell'impatto: la sfida egg drop per proteggere un uovo in caduta. Calcolatore di velocità, grafico forza-tempo, simulatore 3D in cui si progetta una struttura con cannucce, cannucce di carta (tetraedro, piramide o cubo), cartone, bicchiere di carta, elastici e paracadute e la si lascia cadere da 2 o 3 metri, più il tabellone a squadre.">
+<style>
+:root{color-scheme:light;
+  --navy:#1F2A44; --orange:#E4572E; --yellow:#F2B632; --teal:#2A9D8F;
+  --grey:#5B6478; --grey2:#8D99AE; --line:#D5DAE5; --soft:#E1E5EE; --bg:#F7F8FB;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--navy);font-family:Calibri,"Segoe UI",Carlito,system-ui,sans-serif;font-size:17px;line-height:1.45}
+h1,h2,h3{font-family:Cambria,Georgia,"Times New Roman",serif;margin:0 0 .4em;line-height:1.15}
+h2{font-size:2rem} h3{font-size:1.25rem}
+button{font:inherit;cursor:pointer}
+header{background:var(--navy);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+header .brand{font-family:Cambria,Georgia,serif;font-size:1.45rem;font-weight:700;white-space:nowrap}
+header .brand span{color:var(--yellow)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:transparent;border:0;color:#cfd5e2;padding:8px 14px;border-radius:999px;font-weight:600}
+nav button:hover{color:#fff;background:rgba(255,255,255,.08)}
+nav button.on{background:var(--orange);color:#fff}
+main{max-width:1240px;margin:0 auto;padding:28px 24px 60px}
+section.tab{display:none} section.tab.on{display:block}
+.lead{font-size:1.15rem;color:var(--grey);max-width:60ch}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--orange);color:#fff;font-weight:700;margin-bottom:8px}
+.num.teal{background:var(--teal)} .num.yellow{background:var(--yellow);color:var(--navy)} .num.navy{background:var(--navy)}
+.key{background:var(--navy);color:#fff;border-radius:14px;padding:18px 22px;font-family:Cambria,Georgia,serif;font-size:1.35rem;margin:18px 0}
+.key b{color:var(--yellow)}
+.muted{color:var(--grey)}
+.hero{background:var(--navy);color:#fff;border-radius:18px;padding:36px 34px;display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center;margin-bottom:24px}
+.hero h1{font-size:3rem}
+.hero p{color:#cfd5e2;font-size:1.15rem}
+.hero .cta{background:var(--orange);color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:700;margin-right:8px;margin-top:6px}
+.hero .cta.ghost{background:transparent;border:2px solid #cfd5e2}
+.plan{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.plan div{background:rgba(255,255,255,.07);border-radius:10px;padding:10px;font-size:.92rem}
+.plan b{display:block;color:var(--yellow)}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.plan{grid-template-columns:repeat(2,1fr)}}
+input[type=range]{width:100%;accent-color:var(--orange)}
+.big{font-family:Cambria,Georgia,serif;font-size:2.4rem;font-weight:700;color:var(--orange);line-height:1}
+.big small{font-size:1rem;color:var(--grey);font-weight:400}
+canvas.chart{width:100%;height:260px;display:block}
+.legend{display:flex;gap:16px;font-size:.92rem;color:var(--grey)}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--soft);font-size:.85rem;font-weight:600}
+
+/* LAB */
+.lab{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
+@media(max-width:980px){.lab{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.panel h3{font-size:1.05rem;margin:14px 0 8px;font-family:Calibri,"Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--grey)}
+.panel h3:first-child{margin-top:0}
+.seg{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;padding:7px 4px;border-radius:8px;font-size:.92rem;color:var(--navy)}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.95rem}
+.row b{font-variant-numeric:tabular-nums}
+.warn{background:#fff4e0;border-left:4px solid var(--yellow);padding:7px 10px;border-radius:6px;font-size:.88rem;margin-top:8px}
+.kitbar{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}
+.kitbar div{background:var(--soft);border-radius:8px;padding:5px 4px;text-align:center;font-size:.75rem;line-height:1.2}
+.kitbar div b{display:block;font-size:1rem}
+.kitbar div.over{background:#fde2da;color:#b23a17}
+.stage{position:relative;background:#cfd8e6;border-radius:14px;overflow:hidden;height:600px;border:1px solid var(--line)}
+@media(max-width:980px){.stage{height:460px}}
+.stage canvas{display:block;width:100%!important;height:100%!important;position:absolute;inset:0}
+.lab>div{min-width:0}
+.hud{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}
+.hud button,.hud .seg{background:rgba(255,255,255,.92);border:0;border-radius:9px;padding:7px 12px;font-size:.9rem;font-weight:600;color:var(--navy)}
+.hud button.on{background:var(--navy);color:#fff}
+.dropbtn{position:absolute;right:14px;bottom:14px;background:var(--orange);color:#fff;border:0;border-radius:999px;padding:14px 26px;font-size:1.1rem;font-weight:700;box-shadow:0 4px 14px rgba(228,87,46,.4)}
+.dropbtn:disabled{opacity:.5;cursor:default}
+.resetbtn{position:absolute;right:14px;bottom:76px;background:#fff;color:var(--navy);border:0;border-radius:999px;padding:9px 18px;font-weight:700}
+.live{position:absolute;left:12px;bottom:12px;background:rgba(31,42,68,.86);color:#fff;border-radius:10px;padding:8px 12px;font-size:.9rem;font-variant-numeric:tabular-nums;min-width:170px}
+.live b{color:var(--yellow)}
+.banner{position:absolute;left:50%;top:18px;transform:translateX(-50%);padding:10px 22px;border-radius:999px;font-family:Cambria,Georgia,serif;font-size:1.4rem;font-weight:700;color:#fff;display:none;white-space:nowrap}
+.banner.ok{background:var(--teal);display:block}.banner.ko{background:var(--orange);display:block}
+.result{margin-top:16px}
+.meter{position:relative;height:18px;border-radius:9px;background:linear-gradient(90deg,#2A9D8F 0%,#2A9D8F 42%,#F2B632 50%,#E4572E 58%,#E4572E 100%);margin:6px 0 4px}
+.meter .needle{position:absolute;top:-5px;width:4px;height:28px;background:var(--navy);border-radius:2px;transition:left .5s}
+.meter .thr{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;left:50%}
+.why li{margin:3px 0}
+.save{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.save select,.save button{padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.save button{background:var(--navy);color:#fff;border:0;font-weight:700}
+
+/* table */
+table.board{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.board th{background:var(--navy);color:#fff;text-align:left;padding:10px;font-size:.92rem}
+.board td{border-top:1px solid var(--line);padding:6px 8px}
+.board input,.board select{width:100%;border:1px solid transparent;background:transparent;font:inherit;padding:5px;border-radius:6px}
+.board input:focus,.board select:focus{border-color:var(--line);background:var(--bg);outline:none}
+.board tr.win td{background:#e3f4f1}
+.board td.team{font-weight:700;white-space:nowrap}
+.stat{display:flex;flex-direction:column}
+.stat .big{font-size:2.6rem}
+ul.rules{padding-left:1.1em;margin:0}ul.rules li{margin:4px 0}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-family:Cambria,Georgia,serif;font-size:1.2rem;font-weight:700}
+details p{margin:.6em 0 0;color:var(--grey)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.steps .card{padding:14px}
+.small{font-size:.88rem}
+.steps .num{display:grid}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<header>
+  <div class="brand">Proteggi <span>l'uovo!</span></div>
+  <nav id="nav">
+    <button data-t="intro" class="on">Inizio</button>
+    <button data-t="capire">1 · Capire</button>
+    <button data-t="strategie">2 · Progettare</button>
+    <button data-t="lab">3 · Laboratorio 3D</button>
+    <button data-t="sfida">4 · Sfida e tabellone</button>
+    <button data-t="riflettere">5 · Riflettere</button>
+  </nav>
+</header>
+<main>
+
+<!-- INTRO -->
+<section class="tab on" id="t-intro">
+  <div class="hero">
+    <div>
+      <h1>Proteggi l'uovo!</h1>
+      <p>La fisica dell'impatto · Laboratorio STEM · <b style="color:#fff">Prof. Boldrini</b></p>
+      <p style="color:#fff;font-size:1.25rem">Un uovo crudo, due metri di caduta, solo il kit di squadra. Riuscirete a farlo arrivare intero?</p>
+      <button class="cta" data-go="capire">Comincia</button>
+      <button class="cta ghost" data-go="lab">Vai al laboratorio 3D</button>
+    </div>
+    <div>
+      <div class="plan">
+        <div><b>1 · Capire</b>Cosa succede nell'impatto<br><span class="muted">20 min</span></div>
+        <div><b>2 · Progettare</b>Strategia e schizzo<br><span class="muted">10 min</span></div>
+        <div><b>3 · Costruire</b>Solo con il kit<br><span class="muted">30 min</span></div>
+        <div><b>4 · Testare</b>Prima il sodo, poi il crudo<br><span class="muted">35 min</span></div>
+        <div><b>5 · Riflettere</b>Dove si è rotto e perché<br><span class="muted">15 min</span></div>
+      </div>
+      <p style="margin-top:14px">6 squadre · 2 ore · l'uovo deve arrivare intero</p>
+    </div>
+  </div>
+</section>
+
+<!-- CAPIRE -->
+<section class="tab" id="t-capire">
+  <h2>Che cosa rompe l'uovo?</h2>
+  <div class="grid g3">
+    <div class="card"><div class="num">1</div><h3>La caduta</h3>La gravità accelera l'uovo: più alto parte, più velocità prende.</div>
+    <div class="card"><div class="num">2</div><h3>L'impatto</h3>Il suolo lo ferma in un istante: la velocità va a zero quasi subito.</div>
+    <div class="card"><div class="num">3</div><h3>La rottura</h3>Se l'arresto è troppo brusco, la forza supera quello che il guscio regge.</div>
+  </div>
+  <div class="key">L'uovo non si rompe perché cade, ma perché <b>si ferma troppo in fretta</b>.</div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>Quanto va veloce?</h3>
+      <p class="muted small">Sposta il cursore: v = √(2·g·h), con g = 9,8 m/s² e senza aria.</p>
+      <div class="row"><span>Altezza di caduta</span><b id="hVal">2,0 m</b></div>
+      <input type="range" id="hSlider" min="0.2" max="5" step="0.1" value="2">
+      <div style="display:flex;gap:30px;margin-top:14px">
+        <div class="stat"><span class="big" id="vMs">6,3</span><span class="muted">m/s all'arrivo</span></div>
+        <div class="stat"><span class="big" id="vKmh">22</span><span class="muted">km/h, circa</span></div>
+      </div>
+      <p class="small muted" style="margin-top:12px">Senza aria, un uovo e un sasso cadono con la stessa velocità: conta l'altezza, non il peso. Raddoppiare l'altezza <b>non</b> raddoppia la velocità: provate 2 m e 4 m.</p>
+    </div>
+    <div class="card">
+      <h3>Il trucco: più tempo, meno forza</h3>
+      <p class="muted small">L'uovo (60 g) arriva a <b id="ftV">6,3 m/s</b> e deve fermarsi. Scegli quanto dura l'arresto.</p>
+      <div class="row"><span>Durata dell'arresto (urto morbido)</span><b id="tVal">20 ms</b></div>
+      <input type="range" id="tSlider" min="2" max="80" step="1" value="20">
+      <canvas class="chart" id="ftChart"></canvas>
+      <div class="legend"><span><i style="background:var(--orange)"></i>Urto brusco, 2 ms: <b id="fHard"></b></span><span><i style="background:var(--teal)"></i>Urto morbido: <b id="fSoft"></b></span></div>
+      <p class="small muted">Le due aree colorate sono uguali: stessa velocità da perdere, distribuita su tempi diversi. Come quando pieghi le ginocchia atterrando da un salto.</p>
+    </div>
+  </div>
+</section>
+
+<!-- STRATEGIE -->
+<section class="tab" id="t-strategie">
+  <h2>Quattro modi per proteggerlo</h2>
+  <div class="grid g4">
+    <div class="card"><div class="num">1</div><h3>Rallentare</h3>Un paracadute riduce la velocità d'impatto.</div>
+    <div class="card"><div class="num">2</div><h3>Assorbire</h3>Materiali che si schiacciano consumano energia.</div>
+    <div class="card"><div class="num">3</div><h3>Distribuire</h3>Il bicchiere avvolge l'uovo: la forza non si concentra in un punto.</div>
+    <div class="card"><div class="num">4</div><h3>Allungare l'arresto</h3>Una zona che si deforma allunga la frenata.</div>
+  </div>
+  <p class="muted">Le quattro idee si possono combinare. Quale sarà la strategia principale della vostra squadra?</p>
+
+  <h2 style="margin-top:28px">I materiali e il loro lavoro</h2>
+  <div class="grid g4">
+    <div class="card"><div class="num teal">1</div><h3>Cannucce di carta</h3>Si schiacciano e restano schiacciate: ottime come zampe, anche tagliate a metà. Con 6 si fa un tetraedro, con 8 una piramide, con 12 un cubo (spigoli accorciati a 17 cm).</div>
+    <div class="card"><div class="num teal">2</div><h3>Bicchiere di carta</h3>Avvolge l'uovo e distribuisce la forza; gli elastici si agganciano al suo bordo.</div>
+    <div class="card"><div class="num teal">3</div><h3>Cartone ondulato</h3>Fa da pavimento al telaio e allarga l'appoggio. Piegato a fisarmonica diventa una zona di frenata.</div>
+    <div class="card"><div class="num teal">4</div><h3>Carta e sacchetto</h3>Leggeri: perfetti per un paracadute.</div>
+    <div class="card"><div class="num teal">5</div><h3>Elastici e spago</h3>Tengono il bicchiere sospeso lontano dalle cannucce e da terra.</div>
+  </div>
+
+  <h2 style="margin-top:28px">La sospensione</h2>
+  <div class="grid g2">
+    <div class="card">
+      <p>L'uovo resta al centro di un telaio, tenuto da elastici. Quando la struttura tocca terra si ferma di colpo, ma l'uovo continua a scendere ancora un po', frenato dagli elastici: <b>il suo arresto dura di più</b>.</p>
+      <p class="muted small">Attenzione: con pochi elastici l'uovo sbatte contro le pareti; con troppi la sospensione diventa rigida e frena di meno. Provatelo nel laboratorio 3D.</p>
+    </div>
+    <div class="card">
+      <h3>Prima di costruire, decidete in squadra</h3>
+      <ul class="rules">
+        <li>Qual è la strategia principale? Rallentare, assorbire, sospendere?</li>
+        <li>Come si combinano le parti senza superare il cubo di 25 cm?</li>
+        <li>Quanto pesa? Tra gli interi vince il più leggero.</li>
+      </ul>
+      <p><button class="cta" data-go="lab" style="background:var(--orange);color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:700">Provate il progetto in 3D</button></p>
+    </div>
+  </div>
+</section>
+
+<!-- LAB -->
+<section class="tab" id="t-lab">
+  <div class="lab">
+    <div class="panel" id="designer">
+      <h3>Uovo</h3>
+      <div class="seg" data-k="egg"><button data-v="sodo" class="on">Sodo (prova)</button><button data-v="crudo">Crudo</button></div>
+      <h3>Altezza</h3>
+      <div class="seg" data-k="h"><button data-v="2" class="on">2 m</button><button data-v="3">3 m</button></div>
+
+      <h3>Rallentare · paracadute</h3>
+      <div class="seg" data-k="para"><button data-v="none" class="on">Nessuno</button><button data-v="carta">2 fogli A4</button><button data-v="sacchetto">Sacchetto</button></div>
+
+
+      <h3>Base di cartone</h3>
+      <div class="seg" data-k="base"><button data-v="none" class="on">Nessuna</button><button data-v="piatto">Piatta</button><button data-v="fisa">A fisarmonica</button></div>
+
+      <h3>Cannucce di carta</h3>
+      <div class="row"><span>Telaio (6 = tetraedro, 8 = piramide, 12 = cubo)</span><b id="frameV">0</b></div>
+      <input type="range" id="frame" min="0" max="14" step="1" value="0">
+      <div class="row"><span>Zampe (mezze cannucce)</span><b id="legsV">0</b></div>
+      <input type="range" id="legs" min="0" max="8" step="1" value="0">
+
+      <h3>Sospensione · elastici</h3>
+      <div class="row"><span>Elastici che reggono l'uovo</span><b id="elV">0</b></div>
+      <input type="range" id="el" min="0" max="6" step="1" value="0">
+      <h3>Contenitore dell'uovo</h3>
+      <div class="seg" data-k="cup"><button data-v="no" class="on">Nessuno</button><button data-v="si">Bicchiere di carta</button></div>
+      <div id="warns"></div>
+
+      <h3>Kit usato</h3>
+      <div class="kitbar" id="kit"></div>
+      <div class="row" style="margin-top:10px"><span>Peso della struttura (senza uovo)</span><b id="wV">0 g</b></div>
+      <div class="row"><span>Ingombro (cubo max 25 cm)</span><b id="dimV">—</b></div>
+    </div>
+
+    <div>
+      <div class="stage" id="stage">
+        <div class="hud">
+          <button id="vFollow" class="on">Segui</button>
+          <button id="vWide">Da lontano</button>
+          <button id="vClose">Primo piano</button>
+          <button id="slow" class="on">Rallenty</button>
+        </div>
+        <div class="banner" id="banner"></div>
+        <div class="live" id="live">Trascina per ruotare · rotella per zoom</div>
+        <button class="resetbtn" id="resetBtn">Riprendi la struttura</button>
+        <button class="dropbtn" id="dropBtn">Lascia cadere!</button>
+      </div>
+      <div class="panel result" id="result">
+        <p class="muted" style="margin:0">Progetta la struttura a sinistra e premi <b>Lascia cadere!</b> Il modello è semplificato: serve a confrontare le idee, non a prevedere il risultato al millimetro.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SFIDA -->
+<section class="tab" id="t-sfida">
+  <h2>La sfida</h2>
+  <div class="grid g4">
+    <div class="card stat"><span class="big">6</span>squadre da 3–4</div>
+    <div class="card stat"><span class="big">30'</span>per costruire</div>
+    <div class="card stat"><span class="big">2 m</span>altezza di caduta</div>
+    <div class="card stat"><span class="big">Intero</span>l'uovo non deve rompersi</div>
+  </div>
+  <div class="key">Tra le uova arrivate intere vince <b>la struttura più leggera</b>. Chi resiste passa al secondo round: caduta da 3 m.</div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>In ogni kit di squadra</h3>
+      <ul class="rules">
+        <li><b>16</b> cannucce di carta</li><li><b>1</b> foglio di cartone ondulato A4</li><li><b>2</b> fogli A4</li>
+        <li><b>6</b> elastici</li><li><b>1 m</b> di spago · <b>50 cm</b> di nastro adesivo</li>
+        <li><b>1</b> sacchetto di plastica</li><li><b>1</b> bicchiere di carta</li><li><b>2</b> uova: 1 sodo per le prove, 1 crudo</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Le regole</h3>
+      <ul class="rules">
+        <li>Solo i materiali del kit (forbici permesse)</li>
+        <li>Struttura entro un cubo di 25 cm</li>
+        <li>L'uovo si deve poter estrarre per il controllo</li>
+        <li>Prove solo con l'uovo sodo</li>
+        <li>L'uovo si lascia cadere, non si lancia</li>
+        <li>Si lascia cadere solo l'insegnante</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="margin-top:22px">Come testiamo</h3>
+  <div class="steps">
+    <div class="card"><div class="num navy">1</div><b>Pesa</b><br><span class="muted small">Struttura con l'uovo dentro</span></div>
+    <div class="card"><div class="num navy">2</div><b>Prova</b><br><span class="muted small">Con l'uovo sodo</span></div>
+    <div class="card"><div class="num navy">3</div><b>Caduta</b><br><span class="muted small">Uovo crudo da 2 m</span></div>
+    <div class="card"><div class="num navy">4</div><b>Controlla</b><br><span class="muted small">Apri e verifica</span></div>
+    <div class="card"><div class="num navy">5</div><b>Round 2</b><br><span class="muted small">Da 3 m per gli interi</span></div>
+  </div>
+  <p class="muted small">Sicurezza: telo a terra, prove all'aperto o in corridoio.</p>
+
+  <h2 style="margin-top:26px">Tabellone della sfida</h2>
+  <table class="board" id="board">
+    <thead><tr><th>Squadra</th><th>Strategia</th><th style="width:100px">Peso (g)</th><th style="width:120px">Da 2 m</th><th style="width:120px">Da 3 m</th><th>Note</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:10px">
+    <p class="muted small" style="margin:0" id="winner">Tra gli interi da 2 m vince il più leggero.</p>
+    <button id="clearBoard" style="border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px">Svuota tabellone</button>
+  </div>
+</section>
+
+<!-- RIFLETTERE -->
+<section class="tab" id="t-riflettere">
+  <h2>Il metodo degli ingegneri</h2>
+  <div class="steps">
+    <div class="card"><div class="num teal">1</div><b>Progetta</b><br><span class="muted small">Schizzo e idea</span></div>
+    <div class="card"><div class="num teal">2</div><b>Costruisci</b><br><span class="muted small">Con i materiali dati</span></div>
+    <div class="card"><div class="num teal">3</div><b>Testa</b><br><span class="muted small">Prima con l'uovo sodo</span></div>
+    <div class="card"><div class="num teal">4</div><b>Migliora</b><br><span class="muted small">Dove si è rotto?</span></div>
+  </div>
+  <div class="key">Un uovo che si rompe non è un fallimento: <b>ci mostra dove migliorare</b>.</div>
+
+  <h2>Cosa abbiamo imparato?</h2>
+  <details><summary>1 · Quale strategia ha funzionato meglio: rallentare, assorbire o sospendere?</summary>
+    <p>Spunto: confrontate le squadre sul tabellone. Chi ha allungato di più la frenata dell'uovo (zampe, elastici) di solito ha retto meglio di chi ha puntato solo sul paracadute, che da 2 m fa in tempo ad aprirsi solo in parte.</p></details>
+  <details><summary>2 · Perché le strutture più pesanti non erano sempre le più sicure?</summary>
+    <p>Spunto: la forza sull'uovo dipende da quanto in fretta si ferma, non da quanta roba c'è attorno. Il peso in più arriva a terra alla stessa velocità e va fermato anche lui.</p></details>
+  <details><summary>3 · Dove usiamo la stessa idea nella vita reale?</summary>
+    <p>Spunto: casco, airbag, zone a deformazione delle auto, imballaggi, scarpe da corsa, ginocchia piegate quando si atterra.</p></details>
+</section>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const fmt=(x,d=1)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+/* ---------- tabs ---------- */
+const tabs=[...document.querySelectorAll('#nav button')];
+function go(t){
+  tabs.forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
+  window.scrollTo({top:0});
+  if(t==='capire') drawFT();
+  if(t==='lab') onResize();
+}
+tabs.forEach(b=>b.onclick=()=>go(b.dataset.t));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+/* ---------- capire ---------- */
+const hS=document.getElementById('hSlider'), tS=document.getElementById('tSlider');
+function vOf(h){return Math.sqrt(2*9.8*h)}
+function updV(){
+  const h=+hS.value, v=vOf(h);
+  document.getElementById('hVal').textContent=fmt(h)+' m';
+  document.getElementById('vMs').textContent=fmt(v);
+  document.getElementById('vKmh').textContent=Math.round(v*3.6);
+  drawFT();
+}
+function drawFT(){
+  const c=document.getElementById('ftChart'); const r=c.getBoundingClientRect(); if(!r.width) return;
+  const dpr=window.devicePixelRatio||1; c.width=r.width*dpr; c.height=r.height*dpr;
+  const x=c.getContext('2d'); x.scale(dpr,dpr);
+  const W=r.width,H=r.height,L=44,B=28,T=10,R=10;
+  const v=vOf(+hS.value), m=0.06, tSoft=+tS.value/1000, tHard=0.002;
+  const peak=t=>m*v*Math.PI/(2*t); // half-sine pulse with area m*v
+  const pH=peak(tHard), pS=peak(tSoft);
+  document.getElementById('tVal').textContent=tS.value+' ms';
+  document.getElementById('ftV').textContent=fmt(v)+' m/s';
+  document.getElementById('fHard').textContent=Math.round(pH)+' N';
+  document.getElementById('fSoft').textContent=Math.round(pS)+' N';
+  const tMax=0.09, fMax=Math.max(pH,60)*1.08;
+  const X=t=>L+(t/tMax)*(W-L-R), Y=f=>H-B-(f/fMax)*(H-B-T);
+  x.clearRect(0,0,W,H);
+  x.strokeStyle='#D5DAE5';x.fillStyle='#5B6478';x.font='12px Calibri,sans-serif';
+  for(let i=0;i<=4;i++){const f=fMax*i/4;x.beginPath();x.moveTo(L,Y(f));x.lineTo(W-R,Y(f));x.stroke();x.fillText(Math.round(f)+' N',2,Y(f)+4)}
+  for(let t=0;t<=tMax+1e-9;t+=0.02){x.fillText(Math.round(t*1000)+' ms',X(t)-12,H-8)}
+  // egg limit
+  x.setLineDash([6,4]);x.strokeStyle='#1F2A44';x.beginPath();x.moveTo(L,Y(47));x.lineTo(W-R,Y(47));x.stroke();x.setLineDash([]);
+  x.fillStyle='#1F2A44';x.fillText('quanto regge il guscio (circa)',W-R-170,Y(47)-5);
+  const pulse=(t0,dur,pk,col)=>{x.beginPath();x.moveTo(X(t0),Y(0));for(let i=0;i<=80;i++){const t=dur*i/80;x.lineTo(X(t0+t),Y(pk*Math.sin(Math.PI*t/dur)))}x.lineTo(X(t0+dur),Y(0));x.closePath();x.fillStyle=col+'55';x.fill();x.strokeStyle=col;x.lineWidth=2;x.stroke();x.lineWidth=1};
+  pulse(0.004,tSoft,pS,'#2A9D8F');
+  pulse(0.004,tHard,pH,'#E4572E');
+}
+hS.oninput=updV; tS.oninput=drawFT; updV();
+window.addEventListener('resize',drawFT);
+
+/* ---------- design model ---------- */
+const D={egg:'sodo',h:2,para:'none',base:'none',frame:0,legs:0,el:0,cup:'no'};
+const EGG_M=0.060;
+document.querySelectorAll('#designer .seg').forEach(seg=>{
+  seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    if(state!=='idle'&&state!=='done') return;
+    seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+    const k=seg.dataset.k; D[k]=(k==='h')?+b.dataset.v:b.dataset.v;
+    refresh();
+  });
+});
+const fr=document.getElementById('frame'), lg=document.getElementById('legs'), el=document.getElementById('el');
+function syncStraws(src){
+  if(+fr.value + Math.ceil(lg.value/2)>16){ if(src===fr) lg.value=2*(16-fr.value); else fr.value=16-Math.ceil(lg.value/2); }
+  D.frame=+fr.value; D.legs=+lg.value; D.el=+el.value; refresh();
+}
+fr.oninput=()=>syncStraws(fr); lg.oninput=()=>syncStraws(lg); el.oninput=()=>syncStraws(el);
+
+function analyse(d){
+  const w = {straws:d.frame*0.8+d.legs*0.4, cart:d.base!=='none'?15:0, fogli:d.para==='carta'?9:0,
+    sacch:d.para==='sacchetto'?4:0, spago:d.para!=='none'?2:0, el:d.el*1, nastro:3, cup:d.cup==='si'?5:0};
+  const weight=Object.values(w).reduce((a,b)=>a+b,0);
+  const warns=[]; const why=[];
+  let s=1; why.push(['Guscio dell\'uovo','1 mm']);
+  // base
+  if(d.base==='piatto'){s+=2;why.push(['Base di cartone piatta','+2 mm'])}
+  if(d.base==='fisa'){s+=12;why.push(['Cartone a fisarmonica','+12 mm'])}
+  // legs
+  let legS=0;
+  if(d.legs>=3){legS=25*Math.min(d.legs,8)/8;}
+  else if(d.legs>0){legS=4*d.legs;warns.push('Con meno di 3 zampe la struttura si ribalta: le cannucce lavorano poco.')}
+  if(legS){s+=legS;why.push([`${d.legs} zampe di cannucce`,`+${Math.round(legS)} mm`])}
+  // suspension
+  let susp=false, suspS=0;
+  if(d.el>0){
+    if(d.frame<6){warns.push('Per la sospensione serve un telaio rigido: almeno 6 cannucce (tetraedro); con 8 si fa una piramide, con 12 un cubo.')}
+    else{
+      susp=true;
+      if(d.el===2&&d.cup==='si'){suspS=18;warns.push('Con 2 elastici il bicchiere si inclina e oscilla: ne servono almeno 3.')}
+      else if(d.el<=2){suspS=6;warns.push('Con 1–2 elastici l\'uovo oscilla e sbatte contro il telaio.')}
+      else suspS={3:30,4:35,5:31,6:27}[d.el];
+      if(d.frame<8){suspS=Math.round(suspS*0.7);warns.push('Nel tetraedro c\'è poco spazio: il bicchiere rischia di toccare le cannucce.')}
+      if(d.frame<12&&d.legs===0&&suspS>20){suspS=20;warns.push(d.base!=='none'?'Senza zampe il bicchiere è a pochi centimetri dal cartone: scendendo, l\'uovo ci sbatte contro. Le zampe o una sospensione più alta danno spazio.':'Senza zampe il telaio poggia a terra: scendendo, l\'uovo tocca il pavimento. Le zampe servono anche a tenerlo sollevato.')}
+      if(d.el>=5) warns.push('Tanti elastici tesi rendono la sospensione più rigida: l\'uovo frena di meno.');
+      s+=suspS; why.push([`Sospensione con ${d.el} elastici`,`+${suspS} mm`]);
+    }
+  }
+  // distribute
+  let thr=47, distrib=false;
+  const cup=d.cup==='si';
+  if(cup && !susp){s+=4;why.push(['Fondo del bicchiere che si schiaccia','+4 mm'])}
+  if(cup){thr*=1.3;distrib=true;why.push(['Bicchiere: la forza si distribuisce su metà uovo','guscio più resistente'])}
+  else if(d.base!=='none' && !susp){thr*=1.25;distrib=true}
+  if(cup) warns.push('Chiudete il bicchiere con un elastico o del nastro incrociato sopra: al rimbalzo l\'uovo può saltare fuori.');
+  // parachute
+  const A={none:0,carta:0.10,sacchetto:0.13}[d.para];
+  // height of structure (m)
+  const legH=d.legs>0?0.05:0, baseH=d.base==='fisa'?0.03:(d.base==='piatto'?0.006:0);
+  const cageH=d.frame>=12?0.17:d.frame>=8?0.141:d.frame>=6?0.163:d.frame>0?0.141:(d.cup==='si'?0.075:0.065);
+  const height=legH+baseH+cageH;
+  return {weight,warns,why,s,thr,distrib,susp,suspS,legS,A,legH,baseH,cageH,height,w};
+}
+
+function refresh(){
+  document.getElementById('frameV').textContent=D.frame;
+  document.getElementById('legsV').textContent=D.legs;
+  document.getElementById('elV').textContent=D.el;
+  const a=analyse(D);
+  document.getElementById('warns').innerHTML=a.warns.map(w=>`<div class="warn">${w}</div>`).join('');
+  document.getElementById('wV').textContent=fmt(a.weight,1)+' g';
+  const cm=Math.round(a.height*100);
+  document.getElementById('dimV').textContent=cm+' cm '+(cm<=25?'✓':'✗');
+  const kit=[['cannucce',D.frame+Math.ceil(D.legs/2),16],['cartone',D.base!=='none'?1:0,1],['fogli A4',D.para==='carta'?2:0,2],['elastici',D.el,6],['sacchetto',D.para==='sacchetto'?1:0,1],['bicchiere',D.cup==='si'?1:0,1]];
+  document.getElementById('kit').innerHTML=kit.map(([n,u,m])=>`<div class="${u>m?'over':''}"><b>${u}/${m}</b>${n}</div>`).join('');
+  buildRig(a);
+}
+
+/* ---------- 3D ---------- */
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xdfe6f0);
+scene.fog=new THREE.Fog(0xdfe6f0,8,22);
+const camera=new THREE.PerspectiveCamera(40,1,0.01,100);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true; controls.minDistance=0.15; controls.maxDistance=12;
+controls.maxPolarAngle=Math.PI*0.495;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x8d99ae,1.1));
+const sun=new THREE.DirectionalLight(0xffffff,1.6);
+sun.position.set(2.5,6,3); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-1.5;sun.shadow.camera.right=1.5;sun.shadow.camera.top=1.5;sun.shadow.camera.bottom=-1.5;sun.shadow.camera.far=15;
+scene.add(sun);
+
+// floor (corridor tiles) + tarp
+function tileTex(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#c9c4bb';x.fillRect(0,0,256,256);x.strokeStyle='#b3ada3';x.lineWidth=3;x.strokeRect(0,0,256,256);for(let i=0;i<300;i++){x.fillStyle=`rgba(0,0,0,${Math.random()*0.05})`;x.fillRect(Math.random()*256,Math.random()*256,3,3)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(30,30);t.colorSpace=THREE.SRGBColorSpace;return t}
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({map:tileTex(),roughness:.9}));
+floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+const tarp=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshStandardMaterial({color:0x6fa8dc,transparent:true,opacity:.55,roughness:.3}));
+tarp.rotation.x=-Math.PI/2; tarp.position.y=0.001; tarp.receiveShadow=true; scene.add(tarp);
+
+// measuring pole
+function label(text,col='#1F2A44'){const c=document.createElement('canvas');c.width=256;c.height=96;const x=c.getContext('2d');x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.roundRect(4,4,248,88,20);x.fill();x.fillStyle=col;x.font='bold 56px Calibri,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(text,128,50);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.scale.set(0.24,0.09,1);return s}
+const pole=new THREE.Group();
+const poleM=new THREE.Mesh(new THREE.BoxGeometry(0.04,3.3,0.02),new THREE.MeshStandardMaterial({color:0xffffff}));
+poleM.position.y=1.65; poleM.castShadow=true; pole.add(poleM);
+for(let i=1;i<=6;i++){const y=i*0.5;const tick=new THREE.Mesh(new THREE.BoxGeometry(i%2?0.06:0.1,0.012,0.025),new THREE.MeshStandardMaterial({color:i%2?0x8d99ae:0xE4572E}));tick.position.set(0.02,y,0);pole.add(tick);if(i%2===0){const l=label((y)+' m','#E4572E');l.position.set(0.2,y,0);pole.add(l)}}
+pole.position.set(-0.75,0,-0.45); scene.add(pole);
+// teacher's hand marker (small platform line at drop height)
+const dropMark=new THREE.Mesh(new THREE.TorusGeometry(0.17,0.004,8,48),new THREE.MeshBasicMaterial({color:0xE4572E}));
+dropMark.rotation.x=Math.PI/2; scene.add(dropMark);
+
+// materials
+const M={
+  straw:new THREE.MeshStandardMaterial({color:0xF2B632,roughness:.4}),
+  straw2:new THREE.MeshStandardMaterial({color:0x2A9D8F,roughness:.4}),
+  card:new THREE.MeshStandardMaterial({color:0xb8895a,roughness:.95}),
+  egg:new THREE.MeshStandardMaterial({color:0xf1e2c8,roughness:.55}),
+  band:new THREE.LineBasicMaterial({color:0xc0392b}),
+  bandM:new THREE.MeshStandardMaterial({color:0xd63a1e,roughness:.5}),
+  string:new THREE.LineBasicMaterial({color:0x5B6478}),
+  tape:new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.75,roughness:.2}),
+  paper:new THREE.MeshStandardMaterial({color:0xffffff,side:THREE.DoubleSide,roughness:.9}),
+  bag:new THREE.MeshStandardMaterial({color:0xdfefff,side:THREE.DoubleSide,transparent:true,opacity:.7,roughness:.3}),
+  yolk:new THREE.MeshStandardMaterial({color:0xf2a20c,roughness:.3}),
+  white:new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.55,roughness:.1}),
+  cup:new THREE.MeshStandardMaterial({color:0xfafafa,side:THREE.DoubleSide,roughness:.8,transparent:true,opacity:.92}),
+  cupRim:new THREE.MeshStandardMaterial({color:0x2A9D8F,roughness:.6}),
+};
+function crackTex(){const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');x.fillStyle='#f1e2c8';x.fillRect(0,0,512,256);x.strokeStyle='#5a4632';x.lineWidth=3;for(let k=0;k<7;k++){let px=Math.random()*512,py=60+Math.random()*140;x.beginPath();x.moveTo(px,py);for(let i=0;i<9;i++){px+=(Math.random()-.3)*45;py+=(Math.random()-.5)*40;x.lineTo(px,py)}x.stroke()}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+const eggCracked=new THREE.MeshStandardMaterial({map:crackTex(),roughness:.6});
+
+function eggGeo(){const pts=[];const N=40;for(let i=0;i<=N;i++){const t=Math.PI*i/N;const r=0.0225*Math.sin(t)*(1+0.10*Math.cos(t));pts.push(new THREE.Vector2(Math.max(r,0.0001),-0.03*Math.cos(t)))}return new THREE.LatheGeometry(pts,48)}
+const EGG_GEO=eggGeo();
+function cyl(a,b,r,mat){const d=new THREE.Vector3().subVectors(b,a);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),10),mat);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());m.castShadow=true;return m}
+function bandEnd(an,y,rest){const up=an.y>rest;if(D.cup!=='si')return new THREE.Vector3(0,y+(up?0.028:-0.028),0);const d=new THREE.Vector2(an.x,an.z).normalize();const r=up?0.036:0.026;return new THREE.Vector3(d.x*r,y+(up?0.038:-0.032),d.y*r)}
+function setBand(m,a,b){const d=new THREE.Vector3().subVectors(b,a);m.position.copy(a).add(b).multiplyScalar(.5);m.scale.set(1,Math.max(d.length(),1e-4),1);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())}
+function bandMesh(){return new THREE.Mesh(new THREE.CylinderGeometry(0.0016,0.0016,1,6),M.bandM)}
+function line(pts,mat){return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),mat)}
+
+let rig, parts={};
+const splat=new THREE.Group(); scene.add(splat);
+
+function buildRig(a){
+  if(rig) scene.remove(rig);
+  splat.clear();
+  rig=new THREE.Group(); parts={a};
+  const S=0.2, half=S/2;
+  // legs
+  const legsG=new THREE.Group(); rig.add(legsG); parts.legs=legsG;
+  for(let i=0;i<D.legs;i++){
+    const ang=i/D.legs*Math.PI*2+Math.PI/4; const rr=D.legs>=4?half*0.95:half*0.6;
+    const p=new THREE.Vector3(Math.cos(ang)*rr,0,Math.sin(ang)*rr);
+    legsG.add(cyl(p.clone(),p.clone().setY(a.legH),0.0035,M.straw));
+  }
+  const upper=new THREE.Group(); upper.position.y=a.legH; rig.add(upper); parts.upper=upper;
+  // base
+  const baseG=new THREE.Group(); upper.add(baseG); parts.base=baseG;
+  if(D.base==='piatto'){const b=new THREE.Mesh(new THREE.BoxGeometry(S+0.02,0.006,S+0.02),M.card);b.position.y=0.003;b.castShadow=b.receiveShadow=true;baseG.add(b)}
+  if(D.base==='fisa'){
+    const n=8, seg=S/n, hgt=a.baseH;
+    for(let i=0;i<n;i++){const x0=-half+i*seg, up=i%2===0;
+      const p1=new THREE.Vector3(x0,up?0:hgt,0), p2=new THREE.Vector3(x0+seg,up?hgt:0,0);
+      const len=p1.distanceTo(p2); const pl=new THREE.Mesh(new THREE.BoxGeometry(len,0.003,S),M.card);
+      pl.position.copy(p1).add(p2).multiplyScalar(.5); pl.rotation.z=Math.atan2(p2.y-p1.y,p2.x-p1.x); pl.castShadow=true; baseG.add(pl)}
+    const top=new THREE.Mesh(new THREE.BoxGeometry(S,0.003,S),M.card);top.position.y=hgt;top.castShadow=true;baseG.add(top);
+  }
+  const cage=new THREE.Group(); cage.position.y=a.baseH; upper.add(cage); parts.cage=cage;
+  const H=a.cageH, f=D.frame, tetra=f>=6&&f<8;
+  const bp=tetra?[0,1,2].map(k=>{const t=Math.PI/2+k*2*Math.PI/3;return [Math.cos(t)*0.1155,Math.sin(t)*0.1155]}):[[-.1,-.1],[.1,-.1],[.1,.1],[-.1,.1]];
+  const V=(p,y)=>new THREE.Vector3(p[0],y,p[1]); const apex=new THREE.Vector3(0,H,0);
+  const cube=f>=12; if(cube) bp.forEach(p=>{p[0]*=0.85;p[1]*=0.85});
+  const edges=[]; bp.forEach((p,i)=>edges.push([V(p,0.003),V(bp[(i+1)%bp.length],0.003)]));
+  if(cube){bp.forEach((p,i)=>edges.push([V(p,H),V(bp[(i+1)%4],H)]));bp.forEach(p=>edges.push([V(p,0.003),V(p,H)]))}
+  else bp.forEach(p=>edges.push([V(p,0.003),apex.clone()]));
+  const nMain=Math.min(f,edges.length);
+  edges.slice(0,nMain).forEach(([p,q])=>cage.add(cyl(p,q,0.0035,M.straw2)));
+  const mid=p=>V(p,0.003).lerp(apex,0.5);
+  for(let i=0;i<f-nMain;i++){
+    if(cube){const a=bp[i%4],b=bp[(i+1)%4];cage.add(cyl(V(a,0.003),V(b,H),0.003,M.straw2))}
+    else cage.add(cyl(mid(bp[i%bp.length]),mid(bp[(i+1)%bp.length]),0.003,M.straw2))}
+  const corners=bp.map(()=>[0,0]); // parachute strings meet at the apex
+  // egg
+  const egg=new THREE.Mesh(EGG_GEO,M.egg); egg.castShadow=true; parts.egg=egg;
+  const eggG=new THREE.Group(); eggG.add(egg); cage.add(eggG); parts.eggG=eggG;
+  if(D.cup==='si'){
+    const cupM=new THREE.Mesh(new THREE.CylinderGeometry(0.036,0.026,0.07,36,1,true),M.cup);cupM.position.y=0.003;cupM.castShadow=true;eggG.add(cupM);
+    const bot=new THREE.Mesh(new THREE.CircleGeometry(0.026,36),M.cup);bot.rotation.x=-Math.PI/2;bot.position.y=-0.032;eggG.add(bot);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(0.036,0.0015,6,36),M.cupRim);rim.rotation.x=Math.PI/2;rim.position.y=0.038;eggG.add(rim);
+  }
+  if(a.susp){
+    const cy=cube?0.085:tetra?0.06:0.055; eggG.position.y=cy; parts.eggRest=cy;
+    const anchors=cube?[...bp.map(p=>V(p,H)),...bp.map(p=>V(p,0.003))]:[...bp.map(p=>V(p,0.003).lerp(apex,0.65)),...bp.map(p=>V(p,0.003))];
+    const order=tetra?[0,1,2,3,4,5]:[0,1,2,3,4,6];
+    parts.bands=[];
+    for(let i=0;i<D.el;i++){const an=anchors[order[i]];const ln=bandMesh();cage.add(ln);parts.bands.push({ln,an})}
+    parts.bands.forEach(({ln,an})=>setBand(ln,an,bandEnd(an,cy,cy)));
+  }else{
+    eggG.position.y=0.032; parts.eggRest=0.032;
+    const t1=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.002,0.015),M.tape);t1.position.y=0.004;eggG.add(t1);
+  }
+  // parachute
+  if(D.para!=='none'){
+    const R=D.para==='carta'?0.18:0.21;
+    const pg=new THREE.Group(); parts.para=pg; parts.paraR=R;
+    const canopy=new THREE.Mesh(new THREE.SphereGeometry(R,32,12,0,Math.PI*2,0,Math.PI*0.42),D.para==='carta'?M.paper:M.bag);
+    canopy.castShadow=true; pg.add(canopy); parts.canopy=canopy;
+    const topY=a.cageH+a.baseH;
+    pg.position.y=topY+0.32;
+    const rim=R*Math.sin(Math.PI*0.42), rimY=R*Math.cos(Math.PI*0.42);
+    for(let i=0;i<4;i++){const ang=i*Math.PI/2+Math.PI/4;pg.add(line([new THREE.Vector3(Math.cos(ang)*rim,rimY,Math.sin(ang)*rim),new THREE.Vector3(0,-0.32,0)],M.string))}
+    upper.add(pg);
+    pg.scale.setScalar(0.25);
+  }
+  rig.traverse(o=>{if(o.isMesh)o.castShadow=true});
+  rig.position.set(0,D.h,0);
+  scene.add(rig);
+  dropMark.position.set(0,D.h,0);
+  if(state==='idle'||state==='done'){state='idle';resetView();document.getElementById('result').innerHTML='<p class="muted" style="margin:0">Progetta la struttura a sinistra e premi <b>Lascia cadere!</b> Il modello è semplificato: serve a confrontare le idee, non a prevedere il risultato al millimetro.</p>';live.textContent='Trascina per ruotare · rotella per zoom'}
+  document.getElementById('banner').className='banner';
+  document.getElementById('dropBtn').disabled=false;
+}
+
+/* ---------- camera ---------- */
+let view='follow';
+function resetView(){
+  const t=new THREE.Vector3(0,D.h+0.12,0);
+  if(view==='wide'){controls.target.set(0,D.h*0.5,0);camera.position.set(2.4,D.h*0.75+0.4,3.4)}
+  else if(view==='close'){controls.target.copy(t);camera.position.set(0.32,D.h+0.3,0.42)}
+  else{controls.target.copy(t);camera.position.set(0.75,D.h+0.45,1.05)}
+  controls.update();
+}
+const vb={follow:document.getElementById('vFollow'),wide:document.getElementById('vWide'),close:document.getElementById('vClose')};
+Object.entries(vb).forEach(([k,b])=>b.onclick=()=>{view=k;Object.values(vb).forEach(x=>x.classList.toggle('on',x===b));
+  if(state==='idle')resetView(); else if(k==='wide'){controls.target.set(0,D.h*0.5,0);camera.position.set(2.4,D.h*0.75+0.4,3.4)} else {const p=rig.position;controls.target.set(0,p.y+0.12,0);camera.position.set(k==='close'?0.32:0.75,p.y+(k==='close'?0.3:0.45),k==='close'?0.42:1.05)}});
+let slow=true; const slowB=document.getElementById('slow'); slowB.onclick=()=>{slow=!slow;slowB.classList.toggle('on',slow)};
+
+function onResize(){const r=stage.getBoundingClientRect();if(!r.width)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}
+new ResizeObserver(onResize).observe(stage);
+
+/* ---------- simulation ---------- */
+let state='idle', traj=null, tSim=0, impact=null, impactT=0, outcome=null;
+const live=document.getElementById('live');
+function simulate(a){
+  const g=9.81,rho=1.2,Cd=1.3; const Mtot=EGG_M+a.weight/1000;
+  let y=D.h, v=0, t=0; const dt=0.0005; const pts=[{t:0,y,v}];
+  while(y>0){
+    const fallen=D.h-y; const open=a.A>0?Math.min(1,fallen/0.6):0;
+    const k=0.5*rho*Cd*a.A*open*open;
+    v+=(g-k*v*v/Mtot)*dt; y-=v*dt; t+=dt;
+    pts.push({t,y:Math.max(y,0),v,open});
+  }
+  return pts;
+}
+function decide(a,v){
+  const s=a.s/1000; const F=Math.PI/2*EGG_M*v*v/(2*s); /* picco */ const tStop=2*s/v;
+  let broken;
+  const lo=0.85*a.thr, hi=1.15*a.thr;
+  if(F<lo) broken=false; else if(F>hi) broken=true; else broken=Math.random()<(F-lo)/(hi-lo);
+  return {F,tStop,broken,v};
+}
+document.getElementById('dropBtn').onclick=()=>{
+  if(state!=='idle') return;
+  const a=parts.a; traj=simulate(a); tSim=0; state='fall';
+  outcome=decide(a,traj[traj.length-1].v);
+  document.getElementById('dropBtn').disabled=true;
+  document.getElementById('banner').className='banner';
+};
+document.getElementById('resetBtn').onclick=()=>{state='idle';refresh()};
+
+function sampleTraj(t){
+  if(t>=traj[traj.length-1].t) return traj[traj.length-1];
+  let lo=0,hi=traj.length-1; while(hi-lo>1){const m=(lo+hi)>>1; if(traj[m].t<t) lo=m; else hi=m}
+  const A=traj[lo],B=traj[hi],f=(t-A.t)/(B.t-A.t||1);
+  return {t,y:A.y+(B.y-A.y)*f,v:A.v+(B.v-A.v)*f,open:B.open};
+}
+
+function showResult(){
+  const a=parts.a,o=outcome;
+  const T=a.thr; const pos=Math.min(100,(o.F/(2*T))*100);
+  const crudo=D.egg==='crudo';
+  const verdict=o.broken?(crudo?(D.cup==='si'?'Rotto! Frittata nel bicchiere.':'Rotto! Frittata sul telo.'):'Incrinato: con il crudo sarebbe andata male.'):'Intero!';
+  const tips=[];
+  if(o.broken){
+    if(a.s<15) tips.push('La frenata è cortissima: aggiungete qualcosa che si schiacci (zampe) o una sospensione.');
+    if(a.A===0 && a.s<40) tips.push('Un paracadute abbassa la velocità d\'arrivo.');
+    if(D.para==='carta'&&D.h===2) tips.push('Da 2 m il paracadute si apre solo in parte: da solo non basta.');
+  }else{
+    if(o.F>0.7*T) tips.push('Ce l\'avete fatta per poco: alla prova vera può andare diversamente.');
+    tips.push('Riuscite a togliere qualcosa e restare interi? Tra gli interi vince il più leggero.');
+  }
+  document.getElementById('result').innerHTML=`
+   <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+     <h3 style="margin:0;color:${o.broken?'var(--orange)':'var(--teal)'}">${verdict}</h3>
+     <span class="pill">${D.h} m · uovo ${D.egg} · struttura ${fmt(a.weight,1)} g</span>
+   </div>
+   <div class="grid" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+     <div><div class="big" style="font-size:1.8rem">${fmt(o.v)} <small>m/s</small></div><span class="muted small">velocità all'arrivo (${Math.round(o.v*3.6)} km/h)${a.A?'<br>senza paracadute: '+fmt(vOf(D.h))+' m/s':''}</span></div>
+     <div><div class="big" style="font-size:1.8rem">${Math.round(a.s)} <small>mm</small></div><span class="muted small">spazio di frenata dell'uovo</span></div>
+     <div><div class="big" style="font-size:1.8rem">${fmt(o.tStop*1000,1)} <small>ms</small></div><span class="muted small">durata dell'arresto</span></div>
+     <div><div class="big" style="font-size:1.8rem">${Math.round(o.F)} <small>N</small></div><span class="muted small">forza massima sull'uovo</span></div>
+   </div>
+   <div style="margin-top:12px" class="small"><b>Forza sull'uovo</b> rispetto a quanto regge il guscio (${Math.round(T)} N${a.distrib?(D.cup==='si'?', più alto grazie al bicchiere che distribuisce la forza':', più alto grazie alla base larga che distribuisce'):''})</div>
+   <div class="meter"><div class="thr"></div><div class="needle" style="left:calc(${pos}% - 2px)"></div></div>
+   <div class="row small muted"><span>sicuro</span><span>zona a rischio</span><span>rottura</span></div>
+   <div class="grid g2" style="margin-top:10px">
+     <div><b class="small">Da dove viene la frenata</b><ul class="why small">${a.why.map(([k,v])=>`<li>${k}: <b>${v}</b></li>`).join('')}</ul></div>
+     <div><b class="small">Consigli</b><ul class="why small">${tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+   </div>
+   <div class="save small">Salva nel tabellone:
+     <select id="saveTeam">${[1,2,3,4,5,6].map(i=>`<option>Squadra ${i}</option>`).join('')}</select>
+     <button id="saveBtn">Salva</button><span id="saved" class="muted"></span>
+   </div>`;
+  document.getElementById('saveBtn').onclick=()=>{
+    const i=document.getElementById('saveTeam').selectedIndex;
+    const parts2=[];
+    if(D.para!=='none')parts2.push(D.para==='carta'?'paracadute di carta':'paracadute sacchetto');
+    if(D.legs)parts2.push(D.legs+' zampe');
+    if(D.base==='fisa')parts2.push('fisarmonica'); else if(D.base==='piatto')parts2.push('base piatta');
+    if(D.cup==='si')parts2.push('bicchiere');
+    if(a.susp)parts2.push('sospensione '+D.el+' elastici');
+    board[i].strat=parts2.join(', ')||'uovo nudo';
+    board[i].peso=fmt(a.weight+60,0);
+    board[i][D.h===2?'d2':'d3']=o.broken?'rotto':'intero';
+    if(D.egg==='sodo') board[i].note='simulato con uovo sodo';
+    saveBoard(); renderBoard();
+    document.getElementById('saved').textContent='Salvato (peso con l\'uovo, come alla pesata).';
+  };
+}
+
+/* ---------- animate ---------- */
+const clock=new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const dtR=Math.min(clock.getDelta(),0.05);
+  const before=controls.target.clone();
+  if(state==='fall'){
+    tSim+=dtR*(slow?0.35:1);
+    const s=sampleTraj(tSim);
+    rig.position.y=s.y;
+    if(parts.para){const sc=0.25+0.75*(s.open||0);parts.para.scale.setScalar(sc)}
+    live.innerHTML=`Tempo <b>${fmt(s.t,2)} s</b> · Altezza <b>${fmt(s.y,2)} m</b><br>Velocità <b>${fmt(s.v)} m/s</b> (${Math.round(s.v*3.6)} km/h)`;
+    if(s.y<=0){state='impact';impactT=0}
+  }else if(state==='impact'){
+    impactT+=dtR; const p=Math.min(1,impactT/0.7); const e=1-Math.pow(1-p,3);
+    const a=parts.a;
+    if(parts.legs.children.length){const k=a.legS>0?Math.min(0.75,a.legS/1000/a.legH*0.9):0.2;parts.legs.scale.y=1-k*e;parts.upper.position.y=a.legH*(1-k*e)}
+    if(D.base==='fisa'){parts.base.scale.y=1-0.55*e;parts.cage.position.y=a.baseH*(1-0.55*e)}
+    if(a.susp){const bounce=Math.sin(p*Math.PI)*(1-p*0.4);const dy=-(a.suspS/1000)*bounce*1.0;parts.eggG.position.y=parts.eggRest+dy;
+      parts.bands.forEach(({ln,an})=>setBand(ln,an,bandEnd(an,parts.eggG.position.y,parts.eggRest)))}
+    if(parts.para){parts.para.rotation.z=-0.9*e;parts.para.position.x=0.25*e;parts.para.position.y=Math.max(0.02,parts.para.position.y-dtR*0.35)}
+    if(p>=0.45&&!parts.resolved){parts.resolved=true;resolve()}
+    if(p>=1){state='done';showResult()}
+  }
+  if(view!=='wide' && (state==='fall'||state==='impact')){
+    const tgt=new THREE.Vector3(0,rig.position.y+0.12,0); const d=tgt.clone().sub(before);
+    controls.target.add(d); camera.position.add(d);
+  }
+  controls.update();
+  renderer.render(scene,camera);
+}
+function resolve(){
+  const o=outcome, b=document.getElementById('banner');
+  if(o.broken){
+    if(D.egg==='crudo'){
+      parts.egg.visible=false;
+      if(D.cup==='si'){const y=new THREE.Mesh(new THREE.SphereGeometry(0.014,20,10),M.yolk);y.scale.y=0.5;y.position.y=-0.027;parts.eggG.add(y);
+        const w=new THREE.Mesh(new THREE.CircleGeometry(0.025,28),M.white);w.rotation.x=-Math.PI/2;w.position.y=-0.0305;parts.eggG.add(w);
+        for(let i=0;i<5;i++){const sh=new THREE.Mesh(new THREE.SphereGeometry(0.016,10,6,0,1.1,0,1.0),M.egg);sh.position.set((Math.random()-.5)*0.03,-0.022+Math.random()*0.02,(Math.random()-.5)*0.03);sh.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);parts.eggG.add(sh)}
+      }else{
+      const wp=new THREE.Vector3(); parts.eggG.getWorldPosition(wp);
+      const floorY=parts.a.legH>0||parts.a.baseH>0?wp.y-0.03:0.002;
+      const alb=new THREE.Mesh(new THREE.CircleGeometry(0.06,32),M.white);alb.rotation.x=-Math.PI/2;alb.position.set(wp.x,floorY+0.001,wp.z);alb.scale.set(1.2,1,0.9);splat.add(alb);
+      const yolk=new THREE.Mesh(new THREE.SphereGeometry(0.018,24,12),M.yolk);yolk.scale.y=0.45;yolk.position.set(wp.x+0.01,floorY+0.006,wp.z);splat.add(yolk);
+      for(let i=0;i<7;i++){const sh=new THREE.Mesh(new THREE.SphereGeometry(0.02,10,6,0,1.1,0,1.0),M.egg);sh.material=M.egg;sh.position.set(wp.x+(Math.random()-.5)*0.1,floorY+0.006,wp.z+(Math.random()-.5)*0.1);sh.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);splat.add(sh)}
+      }
+    }else{parts.egg.material=eggCracked}
+    b.textContent=D.egg==='crudo'?'Rotto!':'Incrinato!'; b.className='banner ko';
+  }else{b.textContent='Intero!'; b.className='banner ok'}
+}
+animate();
+
+/* ---------- board ---------- */
+let board;
+function loadBoard(){try{board=JSON.parse(localStorage.getItem('uovo-board')||'null')}catch(e){board=null}
+  if(!Array.isArray(board)||board.length!==6) board=[1,2,3,4,5,6].map(()=>({strat:'',peso:'',d2:'',d3:'',note:''}))}
+function saveBoard(){try{localStorage.setItem('uovo-board',JSON.stringify(board))}catch(e){}}
+function renderBoard(){
+  const tb=document.querySelector('#board tbody');
+  const sel=(k,i)=>`<select data-i="${i}" data-k="${k}">${['','intero','rotto'].map(o=>`<option ${board[i][k]===o?'selected':''} value="${o}">${o||'—'}</option>`).join('')}</select>`;
+  // winner
+  const num=s=>parseFloat(String(s).replace(',','.'));
+  const ok=board.map((r,i)=>({i,w:num(r.peso),r})).filter(x=>x.r.d2==='intero'&&!isNaN(x.w)).sort((a,b)=>a.w-b.w);
+  const win=ok.length?ok[0].i:-1;
+  tb.innerHTML=board.map((r,i)=>`<tr class="${i===win?'win':''}"><td class="team">Squadra ${i+1}${i===win?' 🏆':''}</td>
+    <td><input data-i="${i}" data-k="strat" value="${r.strat.replace(/"/g,'&quot;')}"></td>
+    <td><input data-i="${i}" data-k="peso" inputmode="decimal" value="${r.peso}"></td>
+    <td>${sel('d2',i)}</td><td>${sel('d3',i)}</td>
+    <td><input data-i="${i}" data-k="note" value="${r.note.replace(/"/g,'&quot;')}"></td></tr>`).join('');
+  document.getElementById('winner').textContent=win>=0?`In testa: Squadra ${win+1}, la più leggera tra gli interi da 2 m (${board[win].peso} g).`:'Tra gli interi da 2 m vince il più leggero.';
+  tb.querySelectorAll('input,select').forEach(el=>{
+    el.addEventListener(el.tagName==='SELECT'?'change':'change',()=>{board[el.dataset.i][el.dataset.k]=el.value;saveBoard();renderBoard()});
+  });
+}
+document.getElementById('clearBoard').onclick=()=>{board=[1,2,3,4,5,6].map(()=>({strat:'',peso:'',d2:'',d3:'',note:''}));saveBoard();renderBoard()};
+loadBoard(); renderBoard();
+
+refresh(); onResize();
+</script>
+</body>
+</html>
