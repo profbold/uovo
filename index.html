@@ -230,7 +230,9 @@ details p{margin:.6em 0 0;color:var(--grey)}
       <h3>Uovo</h3>
       <div class="seg" data-k="egg"><button data-v="sodo" class="on">Sodo (prova)</button><button data-v="crudo">Crudo</button></div>
       <h3>Altezza</h3>
-      <div class="seg" data-k="h"><button data-v="2" class="on">2 m</button><button data-v="3">3 m</button></div>
+      <div class="row"><span>Altezza di caduta</span><b id="hV">2 m</b></div>
+      <input type="range" id="hR" min="1" max="10" step="0.5" value="2">
+      <div class="seg" data-k="h" style="margin-top:4px"><button data-v="2" class="on">2 m</button><button data-v="3">3 m</button><button data-v="5">5 m</button><button data-v="10">10 m</button></div>
 
       <h3>Rallentare · paracadute</h3>
       <div class="seg" data-k="para"><button data-v="none" class="on">Nessuno</button><button data-v="carta">2 fogli A4</button><button data-v="sacchetto">Sacchetto</button></div>
@@ -472,7 +474,11 @@ function analyse(d){
   return {weight,warns,why,s,thr,distrib,susp,suspS,legS,A,legH,baseH,cageH,height,w};
 }
 
+const hR=document.getElementById('hR');
+hR.oninput=()=>{if(state!=='idle'&&state!=='done'){hR.value=D.h;return}D.h=+hR.value;refresh()};
 function refresh(){
+  hR.value=D.h; document.getElementById('hV').textContent=fmt(D.h,D.h%1?1:0)+' m';
+  document.querySelectorAll('[data-k=h] button').forEach(b=>b.classList.toggle('on',+b.dataset.v===D.h));
   document.getElementById('frameV').textContent=D.frame;
   document.getElementById('legsV').textContent=D.legs;
   document.getElementById('elV').textContent=D.el;
@@ -494,10 +500,10 @@ renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 stage.prepend(renderer.domElement);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0xdfe6f0);
-scene.fog=new THREE.Fog(0xdfe6f0,8,22);
+scene.fog=new THREE.Fog(0xdfe6f0,14,40);
 const camera=new THREE.PerspectiveCamera(40,1,0.01,100);
 const controls=new OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true; controls.minDistance=0.15; controls.maxDistance=12;
+controls.enableDamping=true; controls.minDistance=0.15; controls.maxDistance=30;
 controls.maxPolarAngle=Math.PI*0.495;
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x8d99ae,1.1));
@@ -516,9 +522,9 @@ tarp.rotation.x=-Math.PI/2; tarp.position.y=0.001; tarp.receiveShadow=true; scen
 // measuring pole
 function label(text,col='#1F2A44'){const c=document.createElement('canvas');c.width=256;c.height=96;const x=c.getContext('2d');x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.roundRect(4,4,248,88,20);x.fill();x.fillStyle=col;x.font='bold 56px Calibri,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(text,128,50);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.scale.set(0.24,0.09,1);return s}
 const pole=new THREE.Group();
-const poleM=new THREE.Mesh(new THREE.BoxGeometry(0.04,3.3,0.02),new THREE.MeshStandardMaterial({color:0xffffff}));
-poleM.position.y=1.65; poleM.castShadow=true; pole.add(poleM);
-for(let i=1;i<=6;i++){const y=i*0.5;const tick=new THREE.Mesh(new THREE.BoxGeometry(i%2?0.06:0.1,0.012,0.025),new THREE.MeshStandardMaterial({color:i%2?0x8d99ae:0xE4572E}));tick.position.set(0.02,y,0);pole.add(tick);if(i%2===0){const l=label((y)+' m','#E4572E');l.position.set(0.2,y,0);pole.add(l)}}
+const poleM=new THREE.Mesh(new THREE.BoxGeometry(0.04,10.4,0.02),new THREE.MeshStandardMaterial({color:0xffffff}));
+poleM.position.y=5.2; poleM.castShadow=true; pole.add(poleM);
+for(let i=1;i<=20;i++){const y=i*0.5;const tick=new THREE.Mesh(new THREE.BoxGeometry(i%2?0.06:0.1,0.012,0.025),new THREE.MeshStandardMaterial({color:i%2?0x8d99ae:0xE4572E}));tick.position.set(0.02,y,0);pole.add(tick);if(i%2===0){const l=label((y)+' m','#E4572E');l.position.set(0.2,y,0);pole.add(l)}}
 pole.position.set(-0.75,0,-0.45); scene.add(pole);
 // teacher's hand marker (small platform line at drop height)
 const dropMark=new THREE.Mesh(new THREE.TorusGeometry(0.17,0.004,8,48),new THREE.MeshBasicMaterial({color:0xE4572E}));
@@ -637,16 +643,19 @@ function buildRig(a){
 
 /* ---------- camera ---------- */
 let view='follow';
+function poleLabels(f){pole.children.forEach(c=>{if(c.isSprite)c.scale.set(0.24*f,0.09*f,1)})}
+function wideView(){const f=Math.max(1,D.h/2.6);poleLabels(f);controls.target.set(0,D.h*0.5,0);camera.position.set(2.4*f,D.h*0.75+0.4,3.4*f);controls.update()}
 function resetView(){
+  poleLabels(1);
   const t=new THREE.Vector3(0,D.h+0.12,0);
-  if(view==='wide'){controls.target.set(0,D.h*0.5,0);camera.position.set(2.4,D.h*0.75+0.4,3.4)}
+  if(view==='wide'){wideView()}
   else if(view==='close'){controls.target.copy(t);camera.position.set(0.32,D.h+0.3,0.42)}
   else{controls.target.copy(t);camera.position.set(0.75,D.h+0.45,1.05)}
   controls.update();
 }
 const vb={follow:document.getElementById('vFollow'),wide:document.getElementById('vWide'),close:document.getElementById('vClose')};
 Object.entries(vb).forEach(([k,b])=>b.onclick=()=>{view=k;Object.values(vb).forEach(x=>x.classList.toggle('on',x===b));
-  if(state==='idle')resetView(); else if(k==='wide'){controls.target.set(0,D.h*0.5,0);camera.position.set(2.4,D.h*0.75+0.4,3.4)} else {const p=rig.position;controls.target.set(0,p.y+0.12,0);camera.position.set(k==='close'?0.32:0.75,p.y+(k==='close'?0.3:0.45),k==='close'?0.42:1.05)}});
+  if(state==='idle')resetView(); else if(k==='wide'){wideView()} else {const p=rig.position;controls.target.set(0,p.y+0.12,0);camera.position.set(k==='close'?0.32:0.75,p.y+(k==='close'?0.3:0.45),k==='close'?0.42:1.05)}});
 let slow=true; const slowB=document.getElementById('slow'); slowB.onclick=()=>{slow=!slow;slowB.classList.toggle('on',slow)};
 
 function onResize(){const r=stage.getBoundingClientRect();if(!r.width)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}
@@ -698,7 +707,7 @@ function showResult(){
   if(o.broken){
     if(a.s<15) tips.push('La frenata è cortissima: aggiungete qualcosa che si schiacci (zampe) o una sospensione.');
     if(a.A===0 && a.s<40) tips.push('Un paracadute abbassa la velocità d\'arrivo.');
-    if(D.para==='carta'&&D.h===2) tips.push('Da 2 m il paracadute si apre solo in parte: da solo non basta.');
+    if(D.para==='carta'&&D.h<=2.5) tips.push('Da così in basso il paracadute si apre solo in parte: da solo non basta.');
   }else{
     if(o.F>0.7*T) tips.push('Ce l\'avete fatta per poco: alla prova vera può andare diversamente.');
     tips.push('Riuscite a togliere qualcosa e restare interi? Tra gli interi vince il più leggero.');
@@ -706,7 +715,7 @@ function showResult(){
   document.getElementById('result').innerHTML=`
    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
      <h3 style="margin:0;color:${o.broken?'var(--orange)':'var(--teal)'}">${verdict}</h3>
-     <span class="pill">${D.h} m · uovo ${D.egg} · struttura ${fmt(a.weight,1)} g</span>
+     <span class="pill">${fmt(D.h,D.h%1?1:0)} m · uovo ${D.egg} · struttura ${fmt(a.weight,1)} g</span>
    </div>
    <div class="grid" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
      <div><div class="big" style="font-size:1.8rem">${fmt(o.v)} <small>m/s</small></div><span class="muted small">velocità all'arrivo (${Math.round(o.v*3.6)} km/h)${a.A?'<br>senza paracadute: '+fmt(vOf(D.h))+' m/s':''}</span></div>
@@ -735,7 +744,8 @@ function showResult(){
     if(a.susp)parts2.push('sospensione '+D.el+' elastici');
     board[i].strat=parts2.join(', ')||'uovo nudo';
     board[i].peso=fmt(a.weight+60,0);
-    board[i][D.h===2?'d2':'d3']=o.broken?'rotto':'intero';
+    if(D.h===2||D.h===3) board[i][D.h===2?'d2':'d3']=o.broken?'rotto':'intero';
+    else board[i].note=`da ${fmt(D.h,D.h%1?1:0)} m: ${o.broken?'rotto':'intero'}`;
     if(D.egg==='sodo') board[i].note='simulato con uovo sodo';
     saveBoard(); renderBoard();
     document.getElementById('saved').textContent='Salvato (peso con l\'uovo, come alla pesata).';
